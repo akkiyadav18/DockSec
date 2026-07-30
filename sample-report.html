@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DockSec Report — examples/vulnerable.Dockerfile</title>
+<style>
+  :root {
+    --critical:#b91c1c; --high:#dc2626; --medium:#d97706;
+    --low:#0891b2; --info:#6b7280; --bg:#0f172a; --card:#1e293b;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#3b82f6;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+         background:var(--bg); color:var(--text); padding:2rem; line-height:1.55; }
+  .container { max-width:1100px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:center;
+           flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; }
+  h1 { font-size:1.5rem; } h1 span { color:var(--accent); }
+  .meta { color:var(--muted); font-size:.85rem; }
+  .grade { font-size:2.6rem; font-weight:800; padding:.4rem 1.2rem; border-radius:.75rem;
+           background:var(--card); border:2px solid var(--accent); }
+  .grade.bad { border-color:var(--critical); color:var(--critical); }
+  .grade.warn { border-color:var(--medium); color:var(--medium); }
+  .grade.good { border-color:#16a34a; color:#4ade80; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+           gap:.75rem; margin-bottom:2rem; }
+  .card { background:var(--card); border-radius:.6rem; padding:1rem; text-align:center; }
+  .card .num { font-size:1.8rem; font-weight:700; }
+  .card .lbl { color:var(--muted); font-size:.75rem; letter-spacing:.08em; }
+  .CRITICAL .num{color:var(--critical);} .HIGH .num{color:var(--high);}
+  .MEDIUM .num{color:var(--medium);} .LOW .num{color:var(--low);} .INFO .num{color:var(--info);}
+  .finding { background:var(--card); border-left:5px solid var(--info);
+             border-radius:.5rem; padding:1rem 1.25rem; margin-bottom:.9rem; }
+  .finding.CRITICAL{border-color:var(--critical);} .finding.HIGH{border-color:var(--high);}
+  .finding.MEDIUM{border-color:var(--medium);} .finding.LOW{border-color:var(--low);}
+  .finding h3 { font-size:1rem; margin-bottom:.3rem; }
+  .badge { display:inline-block; font-size:.7rem; font-weight:700; padding:.15rem .5rem;
+           border-radius:.3rem; margin-right:.5rem; letter-spacing:.05em; color:#fff; }
+  .badge.CRITICAL{background:var(--critical);} .badge.HIGH{background:var(--high);}
+  .badge.MEDIUM{background:var(--medium);} .badge.LOW{background:var(--low);}
+  .badge.INFO{background:var(--info);}
+  .loc { color:var(--muted); font-size:.8rem; font-family:ui-monospace,monospace; }
+  .desc { margin:.5rem 0; color:var(--text); font-size:.9rem; }
+  .fix { color:#4ade80; font-size:.9rem; }
+  .evidence { font-family:ui-monospace,monospace; font-size:.8rem; color:var(--muted);
+              background:#0b1220; padding:.35rem .6rem; border-radius:.35rem;
+              margin-top:.5rem; overflow-x:auto; }
+  .errors { background:#3f2d10; border-radius:.5rem; padding:1rem; margin-top:1.5rem;
+            color:#fbbf24; font-size:.85rem; }
+  footer { margin-top:2.5rem; color:var(--muted); font-size:.75rem; text-align:center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1><span>Dock</span>Sec Security Report</h1>
+      <div class="meta">
+        Target: <strong>examples/vulnerable.Dockerfile</strong> (dockerfile)<br>
+        Scanned: 2026-07-25T10:01:02.574155+00:00 · Scanner v1.2.0
+      </div>
+    </div>
+    
+    <div class="grade bad">
+      F
+    </div>
+  </header>
+
+  <div class="cards">
+    
+    <div class="card CRITICAL"><div class="num">5</div><div class="lbl">CRITICAL</div></div>
+    
+    <div class="card HIGH"><div class="num">3</div><div class="lbl">HIGH</div></div>
+    
+    <div class="card MEDIUM"><div class="num">3</div><div class="lbl">MEDIUM</div></div>
+    
+    <div class="card LOW"><div class="num">2</div><div class="lbl">LOW</div></div>
+    
+    <div class="card INFO"><div class="num">4</div><div class="lbl">INFO</div></div>
+    
+    <div class="card"><div class="num">85</div><div class="lbl">RISK / 100</div></div>
+  </div>
+
+  
+    
+    <div class="finding CRITICAL">
+      <h3><span class="badge CRITICAL">CRITICAL</span>
+          DF003 — Container runs as root (no USER instruction)</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:1</div>
+      <p class="desc">Without a USER instruction the container process runs as root. A container escape or application compromise then yields root on the host namespace, dramatically increasing blast radius.</p>
+      <p class="fix">➜ Create a dedicated unprivileged user and add &#39;USER &lt;name&gt;&#39; as one of the final instructions, e.g.: RUN addgroup -S app &amp;&amp; adduser -S app -G app; USER app</p>
+      
+    </div>
+    
+    <div class="finding CRITICAL">
+      <h3><span class="badge CRITICAL">CRITICAL</span>
+          DF008 — Remote script piped directly into a shell</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:4</div>
+      <p class="desc">&#39;curl | sh&#39; executes unverified remote code at build time. A compromised or MITM&#39;d endpoint results in arbitrary code in your image — a classic supply-chain attack vector.</p>
+      <p class="fix">➜ Download the script, verify its checksum/signature, review it, then execute.</p>
+      <div class="evidence">curl -sSL https://get.example.com/install.sh | bash</div>
+    </div>
+    
+    <div class="finding CRITICAL">
+      <h3><span class="badge CRITICAL">CRITICAL</span>
+          DF013 — Hardcoded secret in ENV/ARG</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:2</div>
+      <p class="desc">A credential appears to be hardcoded. It is permanently baked into the image metadata and visible to anyone with pull access.</p>
+      <p class="fix">➜ Remove the value, rotate the credential immediately, and inject secrets at runtime (orchestrator secrets, vault, BuildKit secret mounts).</p>
+      <div class="evidence">API_SECRET=sk*****************************uv</div>
+    </div>
+    
+    <div class="finding CRITICAL">
+      <h3><span class="badge CRITICAL">CRITICAL</span>
+          DF019 — Sensitive file copied into image</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:7</div>
+      <p class="desc">Credentials or key material copied into an image persist in a layer forever — deleting them in a later layer does NOT remove them.</p>
+      <p class="fix">➜ Never COPY secrets. Use BuildKit secret mounts for build-time needs and runtime injection for the application. Rotate the exposed credential.</p>
+      <div class="evidence">id_rsa /root/.ssh/id_rsa</div>
+    </div>
+    
+    <div class="finding CRITICAL">
+      <h3><span class="badge CRITICAL">CRITICAL</span>
+          SC006 — Stripe Secret Key detected</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:2</div>
+      <p class="desc">A credential matching the &#39;Stripe Secret Key&#39; format was found. Anything committed to a repo or baked into an image layer must be considered compromised.</p>
+      <p class="fix">➜ Rotate this credential immediately, purge it from history/layers, and switch to runtime secret injection (vault, orchestrator secrets, BuildKit secret mounts).</p>
+      <div class="evidence">sk_l*************************stuv</div>
+    </div>
+    
+    <div class="finding HIGH">
+      <h3><span class="badge HIGH">HIGH</span>
+          DF002 — Base image explicitly uses &#39;:latest&#39; tag</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:1</div>
+      <p class="desc">&#39;:latest&#39; is mutable — the same Dockerfile can build different images on different days, defeating vulnerability management and rollbacks.</p>
+      <p class="fix">➜ Replace &#39;:latest&#39; with a specific version tag or a digest pin.</p>
+      <div class="evidence">node:latest</div>
+    </div>
+    
+    <div class="finding HIGH">
+      <h3><span class="badge HIGH">HIGH</span>
+          DF005 — ADD fetches a remote URL</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:3</div>
+      <p class="desc">ADD with a URL downloads at build time without integrity verification, enabling supply-chain tampering, and cannot be cache-validated.</p>
+      <p class="fix">➜ Use &#39;RUN curl -fsSL &lt;url&gt; -o file &amp;&amp; echo &#34;&lt;sha256&gt;  file&#34; | sha256sum -c&#39; to verify checksums, or use ADD --checksum on BuildKit.</p>
+      <div class="evidence">https://example.com/setup.sh /tmp/setup.sh</div>
+    </div>
+    
+    <div class="finding HIGH">
+      <h3><span class="badge HIGH">HIGH</span>
+          DF015 — SSH port 22 exposed</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:9</div>
+      <p class="desc">Running sshd in a container is an anti-pattern that adds an entire remote access attack surface. Use &#39;docker exec&#39; / &#39;kubectl exec&#39; instead.</p>
+      <p class="fix">➜ Remove EXPOSE 22 and the SSH server from the image.</p>
+      <div class="evidence">22 80</div>
+    </div>
+    
+    <div class="finding MEDIUM">
+      <h3><span class="badge MEDIUM">MEDIUM</span>
+          DF007 — RUN uses sudo</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:5</div>
+      <p class="desc">sudo inside containers has unpredictable TTY/signal behavior and implies the image is mixing privilege levels; builds already run as root.</p>
+      <p class="fix">➜ Remove sudo. Use USER to switch identities instead.</p>
+      <div class="evidence">sudo apt-get install -y build-essential</div>
+    </div>
+    
+    <div class="finding MEDIUM">
+      <h3><span class="badge MEDIUM">MEDIUM</span>
+          DF020 — World-writable permissions (chmod 777)</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:8</div>
+      <p class="desc">777 permissions let any process in the container modify these files, enabling tampering and privilege escalation chains.</p>
+      <p class="fix">➜ Grant the minimum permissions required (e.g. 750/640) to a dedicated user.</p>
+      <div class="evidence">chmod -R 777 /app</div>
+    </div>
+    
+    <div class="finding MEDIUM">
+      <h3><span class="badge MEDIUM">MEDIUM</span>
+          DF023 — COPY of entire build context (&#39;COPY . .&#39;)</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:6</div>
+      <p class="desc">Copying the whole context frequently drags in .git history, local configs and secrets unless a rigorous .dockerignore exists.</p>
+      <p class="fix">➜ Copy only what you need (e.g. &#39;COPY src/ ./src&#39;), and maintain a strict .dockerignore including .git, .env, *.pem.</p>
+      <div class="evidence">. .</div>
+    </div>
+    
+    <div class="finding LOW">
+      <h3><span class="badge LOW">LOW</span>
+          DF009 — apt-get install without --no-install-recommends</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:5</div>
+      <p class="desc">Recommended packages inflate the image and enlarge the attack surface with software you never asked for.</p>
+      <p class="fix">➜ Add &#39;--no-install-recommends&#39; and clean lists: &#39;&amp;&amp; rm -rf /var/lib/apt/lists/*&#39;.</p>
+      <div class="evidence">sudo apt-get install -y build-essential</div>
+    </div>
+    
+    <div class="finding LOW">
+      <h3><span class="badge LOW">LOW</span>
+          DF012 — Privileged port 22 exposed</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:9</div>
+      <p class="desc">Ports below 1024 traditionally require root. Exposing them suggests the process expects elevated privileges.</p>
+      <p class="fix">➜ Bind the app to an unprivileged port (&gt;=1024) and map it at runtime.</p>
+      <div class="evidence">22 80</div>
+    </div>
+    
+    <div class="finding INFO">
+      <h3><span class="badge INFO">INFO</span>
+          DF010 — apt cache not cleaned in same layer</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:5</div>
+      <p class="desc">Leftover apt lists bloat the layer; even if removed later, the data persists in the earlier layer.</p>
+      <p class="fix">➜ Append &#39;&amp;&amp; rm -rf /var/lib/apt/lists/*&#39; to the same RUN instruction.</p>
+      <div class="evidence">sudo apt-get install -y build-essential</div>
+    </div>
+    
+    <div class="finding INFO">
+      <h3><span class="badge INFO">INFO</span>
+          DF016 — No HEALTHCHECK defined</h3>
+      <div class="loc">examples/vulnerable.Dockerfile</div>
+      <p class="desc">Without a health check, orchestrators cannot detect a hung or degraded container and will keep routing traffic to it.</p>
+      <p class="fix">➜ Add e.g.: HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://localhost:8080/health || exit 1</p>
+      
+    </div>
+    
+    <div class="finding INFO">
+      <h3><span class="badge INFO">INFO</span>
+          DF017 — Base image not pinned by digest</h3>
+      <div class="loc">examples/vulnerable.Dockerfile:1</div>
+      <p class="desc">Tags are mutable; only a digest guarantees byte-identical bases across builds and protects against registry tag hijacking.</p>
+      <p class="fix">➜ Pin by digest: &#39;FROM node:latest@sha256:&lt;digest&gt;&#39;.</p>
+      <div class="evidence">node:latest</div>
+    </div>
+    
+    <div class="finding INFO">
+      <h3><span class="badge INFO">INFO</span>
+          DF025 — No LABEL metadata</h3>
+      <div class="loc">examples/vulnerable.Dockerfile</div>
+      <p class="desc">Images without maintainer/source labels are hard to trace during incident response and SBOM audits.</p>
+      <p class="fix">➜ Add OCI labels, e.g.: LABEL org.opencontainers.image.source=&lt;repo-url&gt;</p>
+      
+    </div>
+    
+  
+
+  
+
+  <footer>Generated by DockSec · Findings with redacted evidence never contain live secrets.</footer>
+</div>
+</body>
+</html>
